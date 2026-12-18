@@ -9,7 +9,6 @@
 #include <KPluginFactory>
 
 #include <QDateTime>
-#include <QDomElement>
 #include <QElapsedTimer>
 #include <QFile>
 #include <QImage>
@@ -435,31 +434,37 @@ const Okular::DocumentSynopsis *MupdfGenerator::generateDocumentSynopsis()
     }
 
     m_synopsis = std::make_unique<Okular::DocumentSynopsis>();
-    appendOutline(ctx.get(), outline, *m_synopsis);
+    const QVector<Okular::DocumentSynopsis::Element> elements = outlineElements(ctx.get(), outline);
+    for (const Okular::DocumentSynopsis::Element &element : elements) {
+        m_synopsis->addChild(element);
+    }
     fz_drop_outline(ctx.get(), outline);
     return m_synopsis.get();
 }
 
-void MupdfGenerator::appendOutline(fz_context *ctx, fz_outline *item, QDomNode &parent)
+QVector<Okular::DocumentSynopsis::Element> MupdfGenerator::outlineElements(fz_context *ctx, fz_outline *item) const
 {
+    QVector<Okular::DocumentSynopsis::Element> elements;
     for (; item; item = item->next) {
-        QDomElement entry = m_synopsis->createElement(QString::fromUtf8(item->title ? item->title : ""));
-        parent.appendChild(entry);
+        Okular::DocumentSynopsis::ElementBuilder builder(QString::fromUtf8(item->title ? item->title : ""));
 
         if (item->uri && fz_is_external_link(ctx, item->uri)) {
-            entry.setAttribute(QStringLiteral("URL"), QString::fromUtf8(item->uri));
+            builder.setUrl(QString::fromUtf8(item->uri));
         } else if (item->page.page >= 0) {
             const int target = pageNumberFromLocation(ctx, m_document, item->page);
             if (target >= 0 && target < int(m_pageBounds.size())) {
-                entry.setAttribute(QStringLiteral("Viewport"), viewportAt(target, item->x, item->y).toString());
+                builder.setViewPort(viewportAt(target, item->x, item->y));
             }
         }
-        entry.setAttribute(QStringLiteral("Open"), item->is_open ? QStringLiteral("true") : QStringLiteral("false"));
+        builder.setOpen(item->is_open);
 
-        if (item->down) {
-            appendOutline(ctx, item->down, entry);
+        const QVector<Okular::DocumentSynopsis::Element> children = outlineElements(ctx, item->down);
+        for (const Okular::DocumentSynopsis::Element &child : children) {
+            builder.addChild(child);
         }
+        elements.append(Okular::DocumentSynopsis::Element(builder));
     }
+    return elements;
 }
 
 QString MupdfGenerator::metadata(fz_context *ctx, const char *key) const

@@ -16,7 +16,7 @@ include(KDEInstallDirs6)
 
 find_package(Qt6 REQUIRED COMPONENTS Core Gui Xml PrintSupport)
 find_package(KF6CoreAddons REQUIRED)
-find_package(Okular6 REQUIRED)
+find_package(Okular6 26.12 REQUIRED)
 
 find_path(MUPDF_INCLUDE_DIR mupdf/fitz.h REQUIRED)
 find_library(MUPDF_LIBRARY mupdf REQUIRED)

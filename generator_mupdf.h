@@ -11,7 +11,6 @@
 #include <memory>
 #include <vector>
 
-class QDomNode;
 class QRect;
 
 class MupdfGenerator : public Okular::Generator
@@ -43,7 +42,7 @@ private:
     QList<Okular::ObjectRect *> pageLinks(fz_context *ctx, fz_page *page, int number) const;
     Okular::Action *linkAction(fz_context *ctx, const char *uri) const;
     Okular::DocumentViewport viewportAt(int number, float x, float y) const;
-    void appendOutline(fz_context *ctx, fz_outline *item, QDomNode &parent);
+    QVector<Okular::DocumentSynopsis::Element> outlineElements(fz_context *ctx, fz_outline *item) const;
     QString metadata(fz_context *ctx, const char *key) const;
     bool renderParallel(fz_display_list *list, fz_matrix ctm, const QRect &target, QImage &image, Okular::PixmapRequest *request) const;
 

@@ -56,7 +56,7 @@ To choose the backend every time a PDF is opened, set `ChooseGenerators=true` in
 - MuPDF with its development files.
 - A C++20 compiler, CMake 3.22 or newer, extra-cmake-modules.
 
-Tested with Okular 26.08 and MuPDF 1.27.
+Requires Okular 26.12 or newer. Tested with Okular 26.12 and MuPDF 1.27.
 
 On Debian, Ubuntu and KDE neon:
 
